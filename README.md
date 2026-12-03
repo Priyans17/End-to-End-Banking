@@ -1,29 +1,46 @@
-# Aura — End-to-End Banking Platform
+# BStack Bank — Web
 
-A full-stack financial platform built with the MERN stack. Covers banking, investments, insurance, and an integrated marketplace with Stripe payments.
-
-Live: https://bankaura.vercel.app
+The web version of the BStack Bank mobile app. It offers the same features as the app and talks to the **same centralized Postgres (Neon) database**, so an account created in the app works on the website and vice versa.
 
 ---
 
 ## Tech Stack
 
-- Frontend: React, Vite, Tailwind CSS
-- Backend: Node.js, Express
-- Database: MongoDB Atlas
+- Frontend: React, Vite, react-router, react-hot-toast, lucide-react
+- Backend: the mobile app's own Express server (`/server` at the repo root) — the website has no server of its own
+- Database: Neon Postgres (shared with the mobile app)
 - Payments: Stripe (Payment Element)
-- Auth: JWT
+- Files: Cloudinary (avatars), PDFKit (order receipts)
+- Auth: JWT (same secret and payload as the app)
 
 ---
 
-## Features
+## Features (app → web)
 
-- Banking — accounts, transfers, bill payments, cards
-- Equity Trading — international stocks (NYSE, NASDAQ, LSE)
-- Mutual Funds — explore, invest, SIP manager
-- Insurance — compare plans, apply, manage policies
-- Marketplace — shop, cart, coupon codes, checkout
-- Notifications — real-time bell with unread count
+| App screen                                                                | Web page                                                     |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Login / Signup                                                            | `/login`, `/register`                                        |
+| Home                                                                      | `/dashboard`                                                 |
+| Transfer                                                                  | `/dashboard/transfer`                                        |
+| Card payment                                                              | `/dashboard/payment`                                         |
+| Cards                                                                     | `/dashboard/cards`                                           |
+| Transactions                                                              | `/dashboard/transactions`                                    |
+| Shop / Cart / Orders / Receipt                                            | `/dashboard/shop`, `/cart`, `/orders`, `/orders/:id/receipt` |
+| Chat                                                                      | `/dashboard/chat`                                            |
+| Region                                                                    | `/dashboard/currency`                                        |
+| Network                                                                   | `/dashboard/network`                                         |
+| Web features (file & media, alerts, drag & drop, rich text, multi-window) | `/dashboard/web/*`                                           |
+| Profile                                                                   | `/dashboard/profile`                                         |
+
+Web replacements for native-only features:
+
+- Biometric / passcode confirmation → password re-entry modal
+- Stripe PaymentSheet → Stripe Payment Element
+- Camera / gallery → file picker
+- Shake gesture → device motion where available, plus a "Flag now" button
+- Push notifications → unread-count polling badge
+
+There is no admin area on the website.
 
 ---
 
@@ -32,63 +49,36 @@ Live: https://bankaura.vercel.app
 ### Prerequisites
 
 - Node.js 18 or higher
-- A MongoDB Atlas account
-- A Stripe account (test keys)
+- Access to the app's server (deployed at https://bs-banking-app.onrender.com by default)
 
-### Clone the repository
+### Backend
 
-```bash
-git clone https://github.com/Priyans17/End-to-End-Banking.git
-cd End-to-End-Banking
-```
+The website uses the **same server and database as the mobile app**, so there is nothing separate to run. To use a local copy, start the app server from the repo root (`cd server && npm install && npm run dev`, port 3000) and set `VITE_API_URL=http://localhost:3000` in `frontend/.env.local`.
 
-### Backend setup
-
-```bash
-cd server
-npm install
-```
-
-Create a file named `.env` inside the `server` folder. Use `server/.env.example` as a reference — fill in your own values. Never commit this file.
-
-```bash
-npm run dev
-```
-
-Backend runs on http://localhost:5000
-
-### Frontend setup
+### Frontend
 
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-Frontend runs on http://localhost:3000
-
-The frontend proxies all `/api` requests to the backend automatically in development.
+Runs on http://localhost:3000 (change the port in `vite.config.js` if the local app server also uses 3000).
 
 ---
 
 ## Environment Variables
 
-See `server/.env.example` for the full list of required backend variables.
-
-For the frontend, create `frontend/.env.local` and add:
-
-```
-VITE_STRIPE_PK=your_stripe_publishable_key
-```
+- Frontend: see `frontend/.env.example` (`VITE_API_URL` defaults to the app's deployed server; `VITE_STRIPE_PK` is the Stripe publishable key)
+- Backend: the app server's own `.env` (see the root README)
 
 ---
 
 ## Deployment
 
-- Backend: Render (root directory: `server`)
-- Frontend: Vercel (root directory: `frontend`)
-
-The `frontend/vercel.json` file handles SPA routing and API proxying to the backend.
+- Backend: the app's server (already deployed).
+- Frontend: Vercel (root directory `frontend`; `vercel.json` handles SPA routing).
 
 ---
 

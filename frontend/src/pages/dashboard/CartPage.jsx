@@ -1,223 +1,121 @@
-import { useState, useEffect } from 'react'
-import { Trash2, Plus, Minus, ShoppingBag, Tag } from 'lucide-react'
+import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import toast from 'react-hot-toast'
+import PasswordConfirmModal from '../../components/ui/PasswordConfirmModal'
+import StripePay from '../../components/ui/StripePay'
+import { Button, EmptyState, Modal, PageHeader } from '../../components/ui/ui'
+import { cardStyle } from '../../constants/styles'
+import { BSColors, fmtMoney } from '../../constants/theme'
+import { useBank } from '../../context/BankContext'
+import { api } from '../../lib/api'
 
+// Cart + checkout in one page: pay from the account balance (password re-entry, like the app's
+// biometric step) or by card through Stripe (no extra step).
 export default function CartPage() {
-  const [cart, setCart] = useState({ items: [], discount: 0 })
-  const [loading, setLoading] = useState(true)
-  const [coupon, setCoupon] = useState('')
-  const [applying, setApplying] = useState(false)
-  const [removing, setRemoving] = useState(null)
-  const [updating, setUpdating] = useState(null)
-  const token = localStorage.getItem('aura_token')
+  const { cart, cartTotal, cartCount, setQty, removeFromCart, clearCart, balance, canAfford, refresh } = useBank()
   const navigate = useNavigate()
+  const [error, setError] = useState('')
+  const [showAuth, setShowAuth] = useState(false)
+  const [payTab, setPayTab] = useState('balance') // 'balance' | 'card' — card payment shows inline, not in a popup
+  const [busy, setBusy] = useState(false)
+  const [warning, setWarning] = useState(null)
 
-  useEffect(() => { fetchCart() }, [])
+  const items = cart.map(({ product, qty }) => ({ id: product.id, name: product.name, price: product.price, qty }))
+  const description = `Shop: ${cart.map((i) => i.product.name).join(', ')}`
 
-  const fetchCart = async () => {
+  const placeOrder = async () => {
+    const { order } = await api.placeOrder(items, cartTotal, description)
+    clearCart()
+    refresh()
+    navigate(`/dashboard/orders/${order.id}/receipt`)
+  }
+
+  const payWithBalance = () => {
+    if (cartCount === 0) return
+    if (!canAfford(cartTotal)) { setError(`Insufficient balance. Available: ${fmtMoney(balance)}`); return }
+    setError(''); setShowAuth(true)
+  }
+
+  const executeBalance = async () => {
+    setShowAuth(false); setBusy(true); setError('')
+    try { await placeOrder() } catch (err) { setError(err.message || 'Checkout failed. Please try again.') } finally { setBusy(false) }
+  }
+
+  const onCardPaid = async () => {
+    setPayTab('balance')
     try {
-      const res = await fetch('/api/cart', { headers: { Authorization: `Bearer ${token}` } })
-      const data = await res.json()
-      setCart(data.cart || { items: [], discount: 0 })
-    } catch (err) {
-      toast.error('Failed to load cart')
-    } finally {
-      setLoading(false)
+      await placeOrder()
+    } catch {
+      // The card was charged but the order could not be saved: record the payment so the money is accounted for.
+      await api.recordPayment(cartTotal, description).catch(() => { })
+      clearCart(); refresh()
+      setWarning(`${fmtMoney(cartTotal)} was paid, but we could not create your order receipt. Please contact support with your payment confirmation.`)
     }
   }
 
-  // Get product ID regardless of whether item.product is an object or string
-  const getProductId = (item) => {
-    if (!item.product) return null
-    return typeof item.product === 'object' ? item.product._id : item.product
+  if (cartCount === 0 && !warning) {
+    return (
+      <div>
+        <PageHeader title="Your Cart" />
+        <div style={cardStyle}>
+          <EmptyState icon={ShoppingBag} title="Your cart is empty" text="Add something from the shop." />
+          <div style={{ textAlign: 'center' }}><Link to="/dashboard/shop" data-testid="continue-shopping" style={{ color: BSColors.primary, fontWeight: 700, textDecoration: 'none' }}>Browse the shop →</Link></div>
+        </div>
+      </div>
+    )
   }
-
-  const updateQty = async (item, newQty) => {
-    const productId = getProductId(item)
-    if (!productId) return
-    setUpdating(productId)
-    try {
-      const res = await fetch('/api/cart/update', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ productId, quantity: newQty })
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message)
-      setCart(data.cart || { items: [], discount: 0 })
-    } catch (err) {
-      toast.error('Failed to update quantity')
-      fetchCart() // re-sync on error
-    } finally {
-      setUpdating(null)
-    }
-  }
-
-  const removeItem = async (item) => {
-    const productId = getProductId(item)
-    if (!productId) return
-    setRemoving(productId)
-    // Optimistic update — remove immediately from UI
-    setCart(prev => ({ ...prev, items: prev.items.filter(i => getProductId(i) !== productId) }))
-    try {
-      const res = await fetch(`/api/cart/remove/${productId}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` }
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message)
-      // Sync with server response
-      setCart(data.cart || { items: [], discount: 0 })
-      toast.success('Item removed')
-    } catch (err) {
-      toast.error('Failed to remove item')
-      fetchCart() // re-sync on error
-    } finally {
-      setRemoving(null)
-    }
-  }
-
-  const applyCoupon = async () => {
-    if (!coupon.trim()) return
-    setApplying(true)
-    try {
-      const res = await fetch('/api/cart/coupon', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ code: coupon })
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message)
-      toast.success(data.message)
-      fetchCart()
-    } catch (err) {
-      toast.error(err.message)
-    } finally {
-      setApplying(false)
-    }
-  }
-
-  const fmt = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(n || 0)
-  const subtotal = cart.items.reduce((s, i) => s + (i.price * i.quantity), 0)
-  const shipping = subtotal > 100 ? 0 : 9.99
-  const tax = Math.round(subtotal * 0.08 * 100) / 100
-  const total = subtotal + shipping + tax - (cart.discount || 0)
-
-  if (loading) return <div style={{ textAlign: 'center', padding: 60, color: '#94a3b8' }}>Loading cart...</div>
 
   return (
-    <div>
-      <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 26, fontWeight: 800, color: '#0f172a', marginBottom: 4 }}>Shopping Cart</h1>
-        <p style={{ color: '#64748b', fontSize: 15 }}>{cart.items.length} item(s) in your cart</p>
+    <div style={{ maxWidth: 760 }}>
+      <PageHeader title="Your Cart" subtitle={`${cartCount} item${cartCount === 1 ? '' : 's'}`} />
+      <div style={{ ...cardStyle, marginBottom: 16 }}>
+        {cart.map(({ product, qty }) => (
+          <div key={product.id} data-testid={`cart-item-${product.id}`} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderBottom: `1px solid ${BSColors.lightGray}` }}>
+            <img src={product.image} alt={product.name} style={{ width: 64, height: 64, borderRadius: 10, objectFit: 'cover' }} />
+            <div style={{ flex: 1 }}>
+              <div style={{ fontWeight: 700 }}>{product.name}</div>
+              <div style={{ fontSize: 13, color: BSColors.darkGray }}>{fmtMoney(product.price, 0)} each</div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <button aria-label={`Decrease ${product.name}`} data-testid={`dec-${product.id}`} onClick={() => setQty(product.id, qty - 1)} style={{ width: 28, height: 28, borderRadius: 8, border: `1px solid ${BSColors.mediumGray}`, background: 'white', cursor: 'pointer' }}><Minus size={13} /></button>
+              <span data-testid={`qty-${product.id}`} style={{ minWidth: 20, textAlign: 'center', fontWeight: 700 }}>{qty}</span>
+              <button aria-label={`Increase ${product.name}`} data-testid={`inc-${product.id}`} onClick={() => setQty(product.id, qty + 1)} style={{ width: 28, height: 28, borderRadius: 8, border: `1px solid ${BSColors.mediumGray}`, background: 'white', cursor: 'pointer' }}><Plus size={13} /></button>
+            </div>
+            <div style={{ width: 80, textAlign: 'right', fontWeight: 800 }}>{fmtMoney(product.price * qty, 0)}</div>
+            <button aria-label={`Remove ${product.name}`} data-testid={`remove-${product.id}`} onClick={() => removeFromCart(product.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: BSColors.errorDark }}><Trash2 size={17} /></button>
+          </div>
+        ))}
+        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 14, fontSize: 18, fontWeight: 800 }}>
+          <span>Total</span><span data-testid="cart-total">{fmtMoney(cartTotal)}</span>
+        </div>
       </div>
 
-      {cart.items.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: 80, background: 'white', borderRadius: 16, border: '1.5px solid #f1f5f9' }}>
-          <ShoppingBag size={48} color="#e2e8f0" style={{ marginBottom: 16 }} />
-          <h3 style={{ fontSize: 18, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>Your cart is empty</h3>
-          <p style={{ color: '#94a3b8', marginBottom: 24 }}>Add products from the shop to get started</p>
-          <Link to="/dashboard/shop" style={{ padding: '12px 28px', background: '#1e3a8a', color: 'white', borderRadius: 10, textDecoration: 'none', fontWeight: 700, fontSize: 15 }}>Browse Shop</Link>
-        </div>
-      ) : (
-        <div className="two-col-layout" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 24, alignItems: 'start' }}>
-          {/* Cart Items */}
-          <div style={{ background: 'white', borderRadius: 16, border: '1.5px solid #f1f5f9', overflow: 'hidden' }}>
-            {cart.items.map((item, i) => {
-              const productId = getProductId(item)
-              const isRemoving = removing === productId
-              const isUpdating = updating === productId
-              return (
-                <div key={productId || i} style={{ display: 'flex', gap: 16, padding: 20, borderBottom: '1px solid #f8fafc', alignItems: 'center', opacity: isRemoving ? 0.4 : 1, transition: 'opacity 0.2s' }}>
-                  <div style={{ width: 80, height: 80, borderRadius: 10, background: '#eff6ff', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <ShoppingBag size={28} color="#1e3a8a" />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>{item.product?.name || 'Product'}</div>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: '#1e3a8a', marginBottom: 12 }}>{fmt(item.price)}</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 0, border: '1.5px solid #e2e8f0', borderRadius: 8, overflow: 'hidden' }}>
-                        <button
-                          onClick={() => updateQty(item, item.quantity - 1)}
-                          disabled={isUpdating || isRemoving}
-                          style={{ padding: '6px 12px', border: 'none', background: 'white', cursor: 'pointer', color: '#374151', fontSize: 16 }}
-                        >
-                          <Minus size={14} />
-                        </button>
-                        <span style={{ padding: '6px 16px', fontWeight: 700, fontSize: 14, borderLeft: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0' }}>
-                          {isUpdating ? '...' : item.quantity}
-                        </span>
-                        <button
-                          onClick={() => updateQty(item, item.quantity + 1)}
-                          disabled={isUpdating || isRemoving}
-                          style={{ padding: '6px 12px', border: 'none', background: 'white', cursor: 'pointer', color: '#374151', fontSize: 16 }}
-                        >
-                          <Plus size={14} />
-                        </button>
-                      </div>
-                      <span style={{ fontSize: 14, fontWeight: 600, color: '#64748b' }}>{fmt(item.price * item.quantity)}</span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => removeItem(item)}
-                    disabled={isRemoving}
-                    style={{ background: 'none', border: 'none', cursor: isRemoving ? 'not-allowed' : 'pointer', color: '#ef4444', padding: 8 }}
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Order Summary */}
-          <div style={{ background: 'white', borderRadius: 16, border: '1.5px solid #f1f5f9', padding: 24 }}>
-            <h3 style={{ fontSize: 17, fontWeight: 700, color: '#0f172a', marginBottom: 20 }}>Order Summary</h3>
-
-            {/* Coupon */}
-            <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-              <div style={{ flex: 1, position: 'relative' }}>
-                <Tag size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-                <input
-                  value={coupon}
-                  onChange={e => setCoupon(e.target.value.toUpperCase())}
-                  onKeyDown={e => e.key === 'Enter' && applyCoupon()}
-                  id="coupon-input" data-testid="coupon-code-input" aria-label="Coupon Code" placeholder="Enter coupon code"
-                  style={{ width: '100%', padding: '9px 10px 9px 30px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: 13, fontFamily: 'Urbanist,sans-serif', outline: 'none', boxSizing: 'border-box' }}
-                />
-              </div>
-              <button onClick={applyCoupon} disabled={applying || !coupon} style={{ padding: '9px 14px', background: '#6366f1', color: 'white', border: 'none', borderRadius: 8, cursor: applying || !coupon ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 700, fontFamily: 'Urbanist,sans-serif', opacity: applying || !coupon ? 0.6 : 1 }}>
-                {applying ? '...' : 'Apply'}
-              </button>
-            </div>
-            <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 16 }}>Any coupon code gives 15% off</div>
-
-            {[
-              { label: 'Subtotal', value: fmt(subtotal) },
-              { label: 'Shipping', value: shipping === 0 ? 'FREE' : fmt(shipping) },
-              { label: 'Tax (8%)', value: fmt(tax) },
-              ...(cart.discount > 0 ? [{ label: `Coupon (${cart.coupon || 'applied'})`, value: `-${fmt(cart.discount)}`, color: '#16a34a' }] : []),
-            ].map(r => (
-              <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
-                <span style={{ fontSize: 14, color: '#64748b' }}>{r.label}</span>
-                <span style={{ fontSize: 14, fontWeight: 600, color: r.color || '#0f172a' }}>{r.value}</span>
-              </div>
-            ))}
-
-            <div style={{ borderTop: '1.5px solid #f1f5f9', paddingTop: 16, marginTop: 8, display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
-              <span style={{ fontSize: 16, fontWeight: 800, color: '#0f172a' }}>Total</span>
-              <span style={{ fontSize: 20, fontWeight: 800, color: '#1e3a8a' }}>{fmt(total)}</span>
-            </div>
-
-            <button data-testid="proceed-to-checkout-btn" aria-label="Proceed to Checkout" onClick={() => navigate('/dashboard/checkout')} style={{ width: '100%', padding: '14px', background: 'linear-gradient(135deg,#1e3a8a,#6366f1)', color: 'white', border: 'none', borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif', marginBottom: 12 }}>
-              Proceed to Checkout
+      {error && <p data-testid="checkout-error" role="alert" style={{ color: BSColors.errorDark, fontSize: 13, marginBottom: 12 }}>{error}</p>}
+      <div style={cardStyle}>
+        <div role="tablist" aria-label="Payment method" style={{ display: 'flex', gap: 4, borderBottom: `1px solid ${BSColors.mediumGray}`, marginBottom: 16 }}>
+          {[['balance', 'Pay from balance', 'pay-balance-tab'], ['card', 'Pay by card', 'pay-card-tab']].map(([id, label, testId]) => (
+            <button key={id} type="button" role="tab" aria-selected={payTab === id} data-testid={testId} disabled={busy}
+              onClick={() => { setError(''); setPayTab(id) }}
+              style={{ padding: '10px 16px', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'Urbanist,sans-serif', fontSize: 14, fontWeight: 700, color: payTab === id ? BSColors.primary : BSColors.darkGray, borderBottom: `2px solid ${payTab === id ? BSColors.primary : 'transparent'}`, marginBottom: -1 }}>
+              {label}
             </button>
-            <Link to="/dashboard/shop" style={{ display: 'block', textAlign: 'center', fontSize: 14, color: '#6366f1', textDecoration: 'none', fontWeight: 600 }}>
-              Continue Shopping
-            </Link>
-          </div>
+          ))}
         </div>
+        {payTab === 'balance' ? (
+          <Button data-testid="pay-balance-btn" loading={busy} onClick={payWithBalance} style={{ width: '100%' }}>Pay {fmtMoney(cartTotal)} from balance</Button>
+        ) : (
+          <div data-testid="card-checkout-panel">
+            <StripePay amount={cartTotal} customerName="Shop Customer" label={`Pay ${fmtMoney(cartTotal)}`} onPaid={onCardPaid} onError={setError} />
+          </div>
+        )}
+      </div>
+
+      {showAuth && <PasswordConfirmModal amount={fmtMoney(cartTotal)} description="Shop order" onSuccess={executeBalance} onCancel={() => setShowAuth(false)} />}
+      {warning && (
+        <Modal title="Payment received" testId="payment-warning" onClose={() => { setWarning(null); navigate('/dashboard/shop') }}>
+          <div style={{ textAlign: 'center' }}><CheckCircle2 size={44} color={BSColors.warningDark} /><p style={{ marginTop: 10 }}>{warning}</p></div>
+          <Button onClick={() => { setWarning(null); navigate('/dashboard/shop') }} style={{ width: '100%', marginTop: 16 }}>OK</Button>
+        </Modal>
       )}
     </div>
   )

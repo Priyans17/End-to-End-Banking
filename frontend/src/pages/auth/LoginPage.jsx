@@ -1,122 +1,84 @@
+import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
-import { Shield, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { inputStyle } from '../../constants/styles'
+import { useAuth } from '../../context/AuthContext'
+import { api } from '../../lib/api'
+import { firstError, validateEmail, validateRequired } from '../../utils/validation'
 
 export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' })
-  const fillDemo = () => setForm({ email: 'demo@mail.com', password: 'abcd@1234' })
   const [showPwd, setShowPwd] = useState(false)
+  const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const { login } = useAuth()
+  const { user, login } = useAuth()
   const navigate = useNavigate()
 
-  const loginWithDemo = async () => {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'demo@gmail.com', password: 'abcd@1234' })
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message || 'Login failed')
-      login(data.user, data.token)
-      toast.success('Welcome back')
-      navigate('/dashboard')
-    } catch (err) { toast.error(err.message) }
-    finally { setLoading(false) }
-  }
+  // A restored session skips the login page entirely.
+  if (user) return <Navigate to="/dashboard" replace />
+
+  const setField = (key) => (e) => { setForm({ ...form, [key]: e.target.value }); setError('') }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    const validationError = firstError(validateEmail(form.email), validateRequired(form.password, 'Password'))
+    if (validationError) { setError(validationError); return }
     setLoading(true)
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message || 'Login failed')
-      login(data.user, data.token)
+      const res = await api.login(form.email, form.password)
+      login(res.user, res.token)
       toast.success('Welcome back')
       navigate('/dashboard')
-    } catch (err) { toast.error(err.message) }
-    finally { setLoading(false) }
+    } catch (err) {
+      setError(err.message || 'Invalid credentials. Please try again.')
+    } finally { setLoading(false) }
   }
 
-  const inp = { width: '100%', padding: '10px 14px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 14, fontFamily: 'Urbanist,sans-serif', outline: 'none', color: '#111827', background: 'white' }
-
   return (
-    <div style={{ minHeight: '100vh', background: '#f9fafb', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <div style={{ minHeight: '100vh', background: '#f8faff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{ width: '100%', maxWidth: 400 }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
-            <div style={{ width: 34, height: 34, background: '#1e3a8a', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Shield size={17} color="white" />
-            </div>
-            <span style={{ fontWeight: 800, fontSize: 20, color: '#111827', fontFamily: 'Urbanist,sans-serif' }}>Aura</span>
+            <img src="/browserstack-logo.svg" alt="BrowserStack" width={34} height={34} />
+            <span style={{ fontWeight: 800, fontSize: 20, color: '#111827' }}>BStack Bank</span>
           </Link>
         </div>
-        <div style={{ background: 'white', borderRadius: 10, padding: 32, boxShadow: '0 1px 3px rgba(0,0,0,0.1)', border: '1px solid #e5e7eb' }}>
-          <h1 style={{ fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 4, textAlign: 'center' }}>Sign in</h1>
-          <p style={{ fontSize: 13, color: '#6b7280', textAlign: 'center', marginBottom: 24 }}>Access your Aura account</p>
-          {/* autoComplete="off" on the form suppresses the browser save-password overlay */}
-          <form onSubmit={handleSubmit} autoComplete="off" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 5 }}>Email Address</label>
-              <input
-                id="login-email"
-                data-testid="login-email-input"
-                aria-label="Email Address"
-                type="email"
-                required
-                autoComplete="username"
-                placeholder="john@example.com"
-                value={form.email}
-                onChange={e => setForm({...form, email: e.target.value})}
-                style={inp}
-              />
+        <div style={{ background: 'white', borderRadius: 12, padding: 32, boxShadow: '0 1px 3px rgba(0,0,0,0.1)', border: '1px solid #e5e7eb' }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827', marginBottom: 4, textAlign: 'center' }}>Welcome Back</h1>
+          <p style={{ fontSize: 14, color: '#6b7280', textAlign: 'center', marginBottom: 24 }}>Sign in to your account</p>
+          <form onSubmit={handleSubmit} autoComplete="off" noValidate>
+            <div style={{ marginBottom: 16 }}>
+              <label htmlFor="email-input" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>Email</label>
+              <input id="email-input" data-testid="email-input" type="email" autoComplete="username" placeholder="Enter your email" value={form.email} onChange={setField('email')} style={inputStyle} />
             </div>
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-                <label style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>Password</label>
-                <a href="#" style={{ fontSize: 12, color: '#1e3a8a', textDecoration: 'none' }}>Forgot password?</a>
-              </div>
+            <div style={{ marginBottom: 16 }}>
+              <label htmlFor="password-input" style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>Password</label>
               <div style={{ position: 'relative' }}>
-                <input
-                  id="login-password"
-                  data-testid="login-password-input"
-                  aria-label="Password"
-                  type={showPwd ? 'text' : 'password'}
-                  required
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  value={form.password}
-                  onChange={e => setForm({...form, password: e.target.value})}
-                  style={{...inp, paddingRight: 40}}
-                />
-                <button type="button" onClick={() => setShowPwd(!showPwd)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}>
-                  {showPwd ? <EyeOff size={15} /> : <Eye size={15} />}
+                <input id="password-input" data-testid="password-input" type={showPwd ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" value={form.password} onChange={setField('password')} style={{ ...inputStyle, paddingRight: 40 }} />
+                <button type="button" data-testid="toggle-password-visibility" aria-label={showPwd ? 'Hide password' : 'Show password'} onClick={() => setShowPwd(!showPwd)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}>
+                  {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
-            <button type="submit" id="login-submit" data-testid="login-submit-btn" aria-label="Sign In" disabled={loading} style={{ padding: '11px', background: '#1e3a8a', color: 'white', border: 'none', borderRadius: 6, fontSize: 14, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', fontFamily: 'Urbanist,sans-serif', opacity: loading ? 0.7 : 1, marginTop: 4 }}>
+            {error && <p data-testid="login-error" role="alert" style={{ color: '#dc2626', fontSize: 13, textAlign: 'center', marginBottom: 14 }}>{error}</p>}
+            <button type="submit" data-testid="login-btn" aria-label="Sign in to your account" disabled={loading} style={{ width: '100%', padding: 12, background: '#1e3a8a', color: 'white', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1, fontFamily: 'Urbanist,sans-serif' }}>
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
-          <button
-            type="button"
-            onClick={loginWithDemo}
-            disabled={loading}
-            data-testid="demo-login-btn"
-            style={{ display: 'block', width: '100%', marginTop: 12, padding: '10px', borderRadius: 6, border: '1.5px dashed #bae6fd', background: '#f0f9ff', color: '#0369a1', fontSize: 13, fontWeight: 600, cursor: loading ? 'not-allowed' : 'pointer', fontFamily: 'Urbanist,sans-serif', textAlign: 'center' }}
-          >
-            {loading ? 'Signing in...' : 'Use Demo Account'}
-          </button>
-          <p style={{ textAlign: 'center', marginTop: 14, fontSize: 13, color: '#6b7280' }}>
-            No account?{' '}<Link to="/register" style={{ color: '#1e3a8a', fontWeight: 600, textDecoration: 'none' }}>Create one</Link>
+          <p style={{ textAlign: 'center', marginTop: 16, fontSize: 14, color: '#6b7280' }}>
+            Don&apos;t have an account?{' '}
+            <Link to="/register" data-testid="goto-signup" style={{ color: '#1e3a8a', fontWeight: 700, textDecoration: 'none' }}>Sign Up</Link>
           </p>
+        </div>
+
+        {/* Mock Data Controller — same helpers as the app's login screen */}
+        <div style={{ marginTop: 16, background: '#eef2ff', border: '1.5px solid #c7d2fe', borderRadius: 12, padding: 14 }}>
+          <div style={{ color: '#1e3a8a', fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Mock Data Controller</div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" data-testid="autofill-regular" onClick={() => { setForm({ email: 'yash@gmail.com', password: '12345678' }); setError('') }} style={{ flex: 1, padding: '9px 0', background: '#1e3a8a', color: 'white', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif' }}>Regular User</button>
+            <button type="button" data-testid="autofill-incorrect" onClick={() => { setForm({ email: 'yash@gmail.com', password: 'wrongpass' }); setError('') }} style={{ flex: 1, padding: '9px 0', background: '#94a3b8', color: 'white', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif' }}>Wrong Login</button>
+          </div>
         </div>
       </div>
     </div>

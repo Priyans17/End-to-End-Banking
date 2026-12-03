@@ -16,7 +16,7 @@ export default function Hero() {
         </h1>
 
         <p style={{ fontSize: 'clamp(14px,2vw,17px)', color: '#6b7280', lineHeight: 1.7, marginBottom: 36, maxWidth: 560, margin: '0 auto 36px' }}>
-          Banking, investments, insurance, and marketplace — all in one secure platform.
+          Banking, cards, transfers and a premium shop — one account on the web and in the app.
         </p>
 
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -29,7 +29,7 @@ export default function Hero() {
         </div>
 
         <div style={{ display: 'flex', gap: 'clamp(16px,4vw,40px)', justifyContent: 'center', marginTop: 56, flexWrap: 'wrap' }}>
-          {[{ val: '$2.4T+', label: 'Assets Under Management' }, { val: '5M+', label: 'Active Customers' }, { val: '99.9%', label: 'Platform Uptime' }, { val: '180+', label: 'Countries Supported' }].map(s => (
+          {[{ val: '$50,000', label: 'Starting Balance' }, { val: '2', label: 'Platforms, One Account' }, { val: '24/7', label: 'Access' }].map(s => (
             <div key={s.label} style={{ textAlign: 'center' }}>
               <div style={{ fontSize: 'clamp(18px,3vw,26px)', fontWeight: 800, color: '#1e3a8a' }}>{s.val}</div>
               <div style={{ fontSize: 12, color: '#9ca3af', fontWeight: 500, marginTop: 4 }}>{s.label}</div>

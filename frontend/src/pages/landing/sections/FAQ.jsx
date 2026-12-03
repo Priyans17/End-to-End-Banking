@@ -1,13 +1,13 @@
 
-import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { useState } from 'react'
 
 const faqs = [
-  { q: 'Is Aura available internationally?', a: 'Yes. Aura supports customers in over 180 countries with multi-currency accounts, international transfers via SWIFT and SEPA, and local payment rails.' },
-  { q: 'How is my data protected?', a: 'All personal data is encrypted using AES-256. Data in transit is secured via TLS 1.3. We comply with GDPR, CCPA, and applicable local data protection regulations.' },
-  { q: 'What payment methods are supported?', a: 'We support card payments (Visa, Mastercard, Amex), bank transfers, UPI, Apple Pay, Google Pay, and cash on delivery for marketplace orders.' },
-  { q: 'Can I trade on international exchanges?', a: 'Yes. Aura supports trading on major global exchanges with Market, Limit, and Stop-Loss order types and real-time portfolio tracking.' },
-  { q: 'Is there a free account option?', a: 'Yes. You can open a free account with no monthly fees. Premium plans unlock higher transaction limits, dedicated support, and advanced analytics.' },
+  { q: 'Is BStack Bank available internationally?', a: 'This is a demo banking platform. You can see your detected region and currency from the Region page.' },
+  { q: 'How is my data protected?', a: 'Passwords are hashed, sessions use signed tokens, and every transfer asks you to confirm your password.' },
+  { q: 'What payment methods are supported?', a: 'You can pay from your account balance, or by card through Stripe.' },
+  { q: 'Is my data shared with the mobile app?', a: 'Yes. The website and the mobile app use the same account, so your balance, cards, orders and messages are the same on both.' },
+  { q: 'How much money do I start with?', a: 'New accounts start with a $50,000 demo balance, a default card and a welcome transaction.' },
 ]
 
 export default function FAQ() {
@@ -17,7 +17,7 @@ export default function FAQ() {
       <div style={{ maxWidth: 680, margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: 52 }}>
           <h2 style={{ fontSize: 'clamp(24px,3.5vw,40px)', fontWeight: 800, color: '#111827', letterSpacing: '-0.5px', marginBottom: 12 }}>Frequently Asked Questions</h2>
-          <p style={{ fontSize: 16, color: '#6b7280' }}>Everything you need to know about Aura</p>
+          <p style={{ fontSize: 16, color: '#6b7280' }}>Everything you need to know about BStack Bank</p>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {faqs.map((faq, i) => (

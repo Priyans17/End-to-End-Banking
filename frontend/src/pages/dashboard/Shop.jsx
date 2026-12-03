@@ -1,148 +1,61 @@
-import { useState, useEffect } from 'react'
-import { Search, ShoppingCart, Star, CreditCard, TrendingUp, Shield, Home, Smartphone, Headphones, Laptop, Shirt, Zap } from 'lucide-react'
+import { Search, ShoppingCart, Star } from 'lucide-react'
+import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link } from 'react-router-dom'
-
-const CATEGORIES = ['All', 'financial', 'electronics', 'fashion', 'home']
-const CAT_LABELS = { All: 'All Products', financial: 'Financial Products', electronics: 'Electronics', fashion: 'Fashion', home: 'Home & Living' }
-const fmt = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n || 0)
-
-const PRODUCT_ICONS = {
-  financial: CreditCard,
-  electronics: Smartphone,
-  fashion: Shirt,
-  home: Home,
-}
-
-const PRODUCT_COLORS = {
-  financial: { bg: '#eff6ff', icon: '#1e3a8a' },
-  electronics: { bg: '#f0fdf4', icon: '#16a34a' },
-  fashion: { bg: '#fdf4ff', icon: '#9333ea' },
-  home: { bg: '#fff7ed', icon: '#ea580c' },
-}
-
-function ProductIcon({ category, name }) {
-  const colors = PRODUCT_COLORS[category] || { bg: '#f9fafb', icon: '#6b7280' }
-  const Icon = PRODUCT_ICONS[category] || Zap
-  return (
-    <div style={{ height: 100, background: colors.bg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-      <div style={{ width: 44, height: 44, background: colors.icon + '18', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon size={22} color={colors.icon} />
-      </div>
-      <div style={{ fontSize: 11, fontWeight: 600, color: colors.icon, textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'center', padding: '0 12px' }}>{category}</div>
-    </div>
-  )
-}
+import { Button, EmptyState, PageHeader } from '../../components/ui/ui'
+import { PRODUCTS, SHOP_CATEGORIES } from '../../constants/products'
+import { cardStyle, inputStyle } from '../../constants/styles'
+import { BSColors, fmtMoney } from '../../constants/theme'
+import { useBank } from '../../context/BankContext'
 
 export default function Shop() {
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
+  const { addToCart, cart, cartCount } = useBank()
   const [category, setCategory] = useState('All')
-  const [sort, setSort] = useState('newest')
-  const [cartCount, setCartCount] = useState(0)
-  const token = localStorage.getItem('aura_token')
+  const [query, setQuery] = useState('')
 
-  useEffect(() => { fetchProducts(); fetchCartCount() }, [category, sort])
-
-  const fetchProducts = async () => {
-    setLoading(true)
-    try {
-      const params = new URLSearchParams({ sort, limit: 20 })
-      if (category !== 'All') params.append('category', category)
-      if (search) params.append('search', search)
-      const res = await fetch('/api/shop/products?' + params)
-      const data = await res.json()
-      setProducts(data.products || [])
-    } catch (err) {} finally { setLoading(false) }
-  }
-
-  const fetchCartCount = async () => {
-    try {
-      const res = await fetch('/api/cart', { headers: { Authorization: 'Bearer ' + token } })
-      const data = await res.json()
-      setCartCount(data.cart?.items?.length || 0)
-    } catch (err) {}
-  }
-
-  const addToCart = async (productId) => {
-    try {
-      const res = await fetch('/api/cart/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ productId, quantity: 1 })
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.message)
-      toast.success('Added to cart')
-      setCartCount(data.cart?.items?.length || 0)
-    } catch (err) { toast.error(err.message) }
-  }
+  const products = PRODUCTS.filter(
+    (p) => (category === 'All' || p.category === category) && p.name.toLowerCase().includes(query.toLowerCase()),
+  )
+  const qtyInCart = (id) => cart.find((i) => i.product.id === id)?.qty || 0
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827', marginBottom: 2 }}>Marketplace</h1>
-          <p style={{ color: '#6b7280', fontSize: 14 }}>Financial products, services, and more — pay with your Aura account</p>
+      <PageHeader
+        title="Shop"
+        subtitle="Premium watches, wallets and specs"
+        action={
+          <Link to="/dashboard/cart" data-testid="open-cart" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none', background: BSColors.primary, color: 'white', padding: '10px 16px', borderRadius: 8, fontWeight: 600, fontSize: 14 }}>
+            <ShoppingCart size={16} /> Cart {cartCount > 0 && <span data-testid="cart-count" style={{ background: 'white', color: BSColors.primary, borderRadius: 10, padding: '0 7px', fontSize: 12, fontWeight: 800 }}>{cartCount}</span>}
+          </Link>
+        }
+      />
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16, alignItems: 'center' }}>
+        <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: 320 }}>
+          <Search size={15} color={BSColors.darkGray} style={{ position: 'absolute', left: 12, top: 12 }} />
+          <input data-testid="shop-search" aria-label="Search products" placeholder="Search products..." value={query} onChange={(e) => setQuery(e.target.value)} style={{ ...inputStyle, paddingLeft: 34 }} />
         </div>
-        <Link to="/dashboard/cart" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px', background: '#1e3a8a', color: 'white', borderRadius: 6, textDecoration: 'none', fontWeight: 600, fontSize: 13, position: 'relative' }}>
-          <ShoppingCart size={16} /> Cart
-          {cartCount > 0 && <span style={{ position: 'absolute', top: -6, right: -6, width: 18, height: 18, background: '#ef4444', borderRadius: '50%', fontSize: 10, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{cartCount}</span>}
-        </Link>
-      </div>
-
-      <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-        <div style={{ flex: 1, minWidth: 180, position: 'relative' }}>
-          <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
-          <input value={search} onChange={e => setSearch(e.target.value)} onKeyDown={e => e.key === 'Enter' && fetchProducts()}
-            id="shop-search" data-testid="shop-search-input" aria-label="Search products" placeholder="Search products..." style={{ width: '100%', padding: '9px 10px 9px 30px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 13, fontFamily: 'Urbanist,sans-serif', outline: 'none' }} />
-        </div>
-        <select value={sort} onChange={e => setSort(e.target.value)} style={{ padding: '9px 12px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 13, fontFamily: 'Urbanist,sans-serif', outline: 'none', background: 'white' }}>
-          <option value="newest">Neweste</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
-          <option value="rating">Top Rated</option>
-        </select>
-      </div>
-
-      <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
-        {CATEGORIES.map(c => (
-          <button key={c} onClick={() => setCategory(c)} style={{ padding: '6px 14px', borderRadius: 100, border: '1px solid ' + (category === c ? '#1e3a8a' : '#e5e7eb'), background: category === c ? '#1e3a8a' : 'white', color: category === c ? 'white' : '#6b7280', cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: 'Urbanist,sans-serif' }}>
-            {CAT_LABELS[c] || c}
-          </button>
+        {SHOP_CATEGORIES.map((c) => (
+          <button key={c} data-testid={`category-${c.toLowerCase()}`} aria-pressed={category === c} onClick={() => setCategory(c)} style={{ padding: '7px 16px', borderRadius: 20, border: `1px solid ${category === c ? BSColors.primary : BSColors.mediumGray}`, background: category === c ? BSColors.primary : 'white', color: category === c ? 'white' : BSColors.textSecondary, fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif' }}>{c}</button>
         ))}
       </div>
 
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: 60, color: '#9ca3af' }}>Loading products...</div>
-      ) : products.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: 60, color: '#9ca3af' }}>No products found</div>
-      ) : (
+      {products.length === 0 ? <EmptyState title="No products found" /> : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
-          {products.map(product => (
-            <div key={product._id} style={{ background: 'white', borderRadius: 10, border: '1px solid #e5e7eb', overflow: 'hidden', transition: 'box-shadow 0.2s', display: 'flex', flexDirection: 'column' }}
-              onMouseEnter={e => e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.08)'}
-              onMouseLeave={e => e.currentTarget.style.boxShadow = 'none'}>
-              <ProductIcon category={product.category} name={product.name} />
-              <div style={{ padding: 14, display: 'flex', flexDirection: 'column', flex: 1 }}>
-                {product.discount > 0 && (
-                  <span style={{ display: 'inline-block', background: '#fef2f2', color: '#dc2626', fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 4, marginBottom: 6, alignSelf: 'flex-start' }}>{product.discount}% off</span>
-                )}
-                <div style={{ fontSize: 11, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 3 }}>{product.brand}</div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#111827', marginBottom: 6, lineHeight: 1.4, minHeight: 36, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{product.name}</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 8 }}>
-                  <Star size={11} fill="#f59e0b" color="#f59e0b" />
-                  <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>{product.rating?.toFixed(1)}</span>
-                  <span style={{ fontSize: 11, color: '#9ca3af' }}>({product.numReviews})</span>
+          {products.map((p) => (
+            <div key={p.id} data-testid={`product-${p.id}`} style={{ ...cardStyle, padding: 0, overflow: 'hidden' }}>
+              <img src={p.image} alt={p.name} loading="lazy" style={{ width: '100%', height: 180, objectFit: 'cover', background: BSColors.lightGray }} />
+              <div style={{ padding: 14 }}>
+                <div style={{ fontSize: 12, color: BSColors.darkGray }}>{p.category}</div>
+                <div style={{ fontWeight: 700, fontSize: 15, margin: '2px 0 6px' }}>{p.name}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: BSColors.darkGray, marginBottom: 10 }}>
+                  <Star size={13} color={BSColors.warning} fill={BSColors.warning} /> {p.rating} ({p.reviews})
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12, marginTop: 'auto', paddingTop: 8 }}>
-                  <span style={{ fontSize: 16, fontWeight: 700, color: '#111827' }}>{fmt(product.price)}</span>
-                  {product.originalPrice > product.price && <span style={{ fontSize: 12, color: '#9ca3af', textDecoration: 'line-through' }}>{fmt(product.originalPrice)}</span>}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontWeight: 800, fontSize: 18 }}>{fmtMoney(p.price, 0)}</span>
+                  <Button data-testid={`add-${p.id}`} onClick={() => { addToCart(p); toast.success(`${p.name} added to cart`) }} style={{ padding: '7px 12px', fontSize: 13 }}>
+                    Add{qtyInCart(p.id) > 0 ? ` (${qtyInCart(p.id)})` : ''}
+                  </Button>
                 </div>
-                <button onClick={() => addToCart(product._id)} data-testid={`add-to-cart-${product._id}`} aria-label={`Add ${product.name} to cart`} style={{ width: '100%', padding: '9px', background: '#1e3a8a', color: 'white', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: 'Urbanist,sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                  <ShoppingCart size={12} /> Add to Cart
-                </button>
               </div>
             </div>
           ))}

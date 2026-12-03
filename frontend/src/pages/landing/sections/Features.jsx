@@ -1,15 +1,15 @@
 
-import { Landmark, TrendingUp, PieChart, Shield, Lock, Zap, Eye, RefreshCw } from 'lucide-react'
+import { CreditCard, Globe, Landmark, Lock, MessageCircle, ShoppingBag, Wifi, Zap } from 'lucide-react'
 
 const features = [
-  { icon: Landmark, title: 'Core Banking', desc: 'Real-time account management, domestic and international transfers, and comprehensive transaction history.', color: '#1e3a8a' },
-  { icon: TrendingUp, title: 'Equity Trading', desc: 'Live market data, multiple order types, and real-time portfolio tracking across global exchanges.', color: '#6366f1' },
-  { icon: PieChart, title: 'Investment Funds', desc: 'Diversified fund options with historical performance data and automated investment plans.', color: '#10b981' },
-  { icon: Shield, title: 'Insurance', desc: 'Compare and manage health, life, motor, and property insurance policies from leading providers.', color: '#f59e0b' },
-  { icon: Lock, title: 'Bank-Grade Security', desc: 'AES-256 encryption, multi-factor authentication, and continuous fraud monitoring.', color: '#ef4444' },
-  { icon: Zap, title: 'Instant Payments', desc: 'Send and receive money instantly via multiple payment rails including SWIFT, SEPA, and local networks.', color: '#8b5cf6' },
-  { icon: Eye, title: 'Full Transparency', desc: 'Clear fee structures, consent management, and complete data portability in line with global regulations.', color: '#0ea5e9' },
-  { icon: RefreshCw, title: 'Automated Mandates', desc: 'Set up recurring payments and investment plans with full control and easy cancellation.', color: '#14b8a6' },
+  { icon: Landmark, title: 'Core Banking', desc: 'Real-time balance, transfers, and a searchable transaction history you can export.', color: '#1e3a8a' },
+  { icon: CreditCard, title: 'Cards', desc: 'View, freeze, create and delete your cards, with your card number hidden until you choose to show it.', color: '#6366f1' },
+  { icon: ShoppingBag, title: 'Shop', desc: 'Browse premium watches, wallets and specs, pay from your balance or by card, and download your receipt.', color: '#10b981' },
+  { icon: MessageCircle, title: 'Chat', desc: 'Message other customers directly from your dashboard.', color: '#f59e0b' },
+  { icon: Lock, title: 'Bank-Grade Security', desc: 'Password re-confirmation on every transfer keeps your money safe.', color: '#ef4444' },
+  { icon: Zap, title: 'Instant Payments', desc: 'Send money to other customers instantly, confirmed with your password, or pay by card through Stripe.', color: '#8b5cf6' },
+  { icon: Globe, title: 'Region & Currency', desc: 'See your detected region, currency, calling code and timezone at a glance.', color: '#0ea5e9' },
+  { icon: Wifi, title: 'Network Check', desc: 'Check your connection quality before you make a payment.', color: '#14b8a6' },
 ]
 
 export default function Features() {
