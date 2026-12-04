@@ -1,4 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react'
+import { Shield, Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
@@ -69,7 +69,7 @@ export default function RegisterPage() {
       <div style={{ width: '100%', maxWidth: 420 }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
-            <img src="/browserstack-logo.svg" alt="BrowserStack" width={34} height={34} />
+            <div style={{ width: 34, height: 34, background: '#1e3a8a', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Shield size={17} color="white" /></div>
             <span style={{ fontWeight: 800, fontSize: 20, color: 'var(--bs-text)' }}>BStack Bank</span>
           </Link>
         </div>
