@@ -1,5 +1,5 @@
 import {
-    BatteryCharging, Bell, Camera, ClipboardCheck, Compass, Cpu, Expand, MapPin, Mic, Monitor, Share2, Smartphone, Vibrate,
+    BatteryCharging, Bell, Camera, ClipboardCheck, Compass, Expand, MapPin, Mic, Monitor, Share2, Smartphone, Vibrate,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -295,10 +295,6 @@ export default function DeviceInfo() {
 
                 <Tile icon={Expand} color={BSColors.textSecondary} title="Fullscreen" desc="Enter / exit fullscreen" testId="test-fullscreen">
                     <Button data-testid="fullscreen-btn" onClick={fullscreen} style={{ marginTop: 'auto' }}>Toggle fullscreen</Button>
-                </Tile>
-
-                <Tile icon={Cpu} color={BSColors.darkGray} title="User agent" desc="Raw string for debugging" testId="test-ua">
-                    <code data-testid="device-ua" style={{ fontSize: 11, color: BSColors.textSecondary, wordBreak: 'break-all', background: BSColors.surfaceAlt, padding: 8, borderRadius: 8 }}>{navigator.userAgent}</code>
                 </Tile>
             </div>
         </div>

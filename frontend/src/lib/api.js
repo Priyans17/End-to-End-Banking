@@ -56,8 +56,6 @@ export const api = {
     request("POST", "/auth/signup", { fullName, email, password }, false),
   login: (email, password) =>
     request("POST", "/auth/login", { email, password }, false),
-  verifyPassword: (password) =>
-    request("POST", "/auth/verify-password", { password }),
 
   // Account
   getProfile: () => request("GET", "/account/profile"),
@@ -100,12 +98,17 @@ export const api = {
   getInbox: () => request("GET", "/messages/inbox"),
   getUnreadCount: () => request("GET", "/messages/unread-count"),
 
-  // Stripe
-  getPaymentConfig: () => request("GET", "/payments/config"),
-  createPaymentIntent: (amount, customerName) =>
-    request("POST", "/payments/create-intent", { amount, customerName }),
-  verifyPayment: (paymentIntentId) =>
-    request("POST", "/payments/verify", { paymentIntentId }),
+  // Stripe — the app's server exposes a single PaymentSheet endpoint (amount in cents) that returns the
+  // PaymentIntent client secret and the publishable key. Normalised here to { clientSecret, publishableKey }.
+  createPaymentIntent: async (amount) => {
+    const r = await request("POST", "/payment-sheet", {
+      amount: Math.round(Number(amount) * 100),
+    });
+    return {
+      clientSecret: r.paymentIntent,
+      publishableKey: r.publishableKey,
+    };
+  },
 };
 
 // The receipt is a PDF behind auth, so it is fetched with the token and handed to the browser as a download.
