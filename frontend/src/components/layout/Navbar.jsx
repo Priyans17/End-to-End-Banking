@@ -22,8 +22,6 @@ export default function Navbar() {
         {/* Desktop nav links */}
         <nav className="navbar-links" style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
           <a href="#features" style={{ color: '#6b7280', textDecoration: 'none', fontWeight: 500, fontSize: 14 }}>Features</a>
-          <a href="#testimonials" style={{ color: '#6b7280', textDecoration: 'none', fontWeight: 500, fontSize: 14 }}>Testimonials</a>
-          <a href="#faq" style={{ color: '#6b7280', textDecoration: 'none', fontWeight: 500, fontSize: 14 }}>FAQ</a>
         </nav>
 
         {/* Desktop auth buttons */}
@@ -56,9 +54,7 @@ export default function Navbar() {
       {mobileOpen && (
         <div style={{ background: 'white', borderTop: '1px solid #e5e7eb', padding: '12px 24px 20px' }}>
           <nav style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 16 }}>
-            <a href="#features" onClick={() => setMobileOpen(false)} style={{ color: '#374151', textDecoration: 'none', fontWeight: 500, fontSize: 15, padding: '10px 0', borderBottom: '1px solid #f3f4f6' }}>Features</a>
-            <a href="#testimonials" onClick={() => setMobileOpen(false)} style={{ color: '#374151', textDecoration: 'none', fontWeight: 500, fontSize: 15, padding: '10px 0', borderBottom: '1px solid #f3f4f6' }}>Testimonials</a>
-            <a href="#faq" onClick={() => setMobileOpen(false)} style={{ color: '#374151', textDecoration: 'none', fontWeight: 500, fontSize: 15, padding: '10px 0' }}>FAQ</a>
+            <a href="#features" onClick={() => setMobileOpen(false)} style={{ color: '#374151', textDecoration: 'none', fontWeight: 500, fontSize: 15, padding: '10px 0' }}>Features</a>
           </nav>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {user ? (
