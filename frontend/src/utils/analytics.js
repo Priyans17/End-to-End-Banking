@@ -7,9 +7,10 @@ const abs = (n) => Math.abs(Number(n) || 0)
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 
+// Calendar-day window: today plus the previous `days - 1` days, from local midnight. This is the
+// same span balanceSeries() plots, so the KPIs, categories and the trend chart always agree.
 export function withinDays(transactions, days, now = new Date()) {
-  const from = new Date(now)
-  from.setDate(from.getDate() - days)
+  const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1))
   return transactions.filter((t) => txDate(t) >= from)
 }
 
