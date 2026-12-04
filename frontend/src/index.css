@@ -39,6 +39,8 @@
   --bs-info-bg: #ecfeff;
   --bs-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
   --bs-hero: linear-gradient(135deg, #1e3a8a 0%, #2547a8 55%, #3b5fd0 100%);
+  --bs-landing-hero: linear-gradient(135deg, #f8faff 0%, #f0f4ff 100%);
+  --bs-nav-bg: rgba(255, 255, 255, 0.95);
   --bs-shimmer-a: #e2e8f0;
   --bs-shimmer-b: #f1f5f9;
   --viz-1: #257de0;
@@ -86,6 +88,8 @@
   --bs-info-bg: #0f2730;
   --bs-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
   --bs-hero: linear-gradient(135deg, #1b2f6b 0%, #223c86 55%, #2c4ea8 100%);
+  --bs-landing-hero: radial-gradient(1200px 600px at 50% -10%, #16233f 0%, #0b1020 70%);
+  --bs-nav-bg: rgba(19, 26, 42, 0.92);
   --bs-shimmer-a: #1c2538;
   --bs-shimmer-b: #263149;
   --viz-1: #338ced;
@@ -494,5 +498,17 @@ textarea:focus {
 @media (max-width: 360px) {
   .stat-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Landing navbar: links + buttons on desktop, theme toggle + hamburger on phones. */
+@media (max-width: 768px) {
+  .navbar-links,
+  .navbar-actions {
+    display: none !important;
+  }
+
+  .navbar-mobile-menu {
+    display: flex !important;
   }
 }

@@ -4,7 +4,7 @@ import Features from './sections/Features'
 
 export default function LandingPage() {
   return (
-    <div data-theme="light" style={{ fontFamily: 'Urbanist,sans-serif', background: '#ffffff', color: '#0f172a' }}>
+    <div style={{ fontFamily: 'Urbanist,sans-serif', background: 'var(--bs-surface)', color: 'var(--bs-text)', minHeight: '100vh' }}>
       <Navbar />
       <main>
         <Hero />
