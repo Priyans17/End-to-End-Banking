@@ -1,4 +1,4 @@
-import { Shield, ArrowLeftRight, Bell, ChevronDown, CircleDollarSign, Code2, CreditCard, ExternalLink, FileUp, FormInput, Globe, LayoutDashboard, List, LogOut, Menu, MessageCircle, Monitor, Moon, MousePointer, Package, ShoppingBag, ShoppingCart, Smartphone, Sun, Wifi, Wrench, X } from 'lucide-react'
+import { ArrowLeftRight, Bell, ChevronDown, CircleDollarSign, Code2, CreditCard, ExternalLink, FileUp, FormInput, Globe, LayoutDashboard, List, LogOut, Menu, MessageCircle, Monitor, Moon, MousePointer, Package, ShoppingBag, ShoppingCart, Smartphone, Sun, Wifi, Wrench, X } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { BSColors } from '../../constants/theme'
@@ -115,7 +115,7 @@ export default function DashboardLayout() {
   const sidebar = (
     <aside style={{ width: 248, background: BSColors.surface, borderRight: `1px solid ${BSColors.mediumGray}`, display: 'flex', flexDirection: 'column', height: '100%' }}>
       <div style={{ padding: '16px 20px', fontWeight: 800, fontSize: 17, color: BSColors.textPrimary, display: 'flex', alignItems: 'center', gap: 10 }}>
-        <div style={{ width: 28, height: 28, background: '#1e3a8a', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Shield size={14} color="white" /></div>
+        <img src="/browserstack-logo.svg" alt="" width={28} height={28} />
         <span style={{ flex: 1 }}>BStack Bank</span>
         <button className="dash-menu-btn" aria-label="Close menu" onClick={() => setOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: BSColors.darkGray, display: 'none' }}><X size={20} /></button>
       </div>
@@ -185,7 +185,7 @@ export default function DashboardLayout() {
             <Menu size={22} />
           </button>
           <div className="dash-menu-btn" style={{ display: 'none', alignItems: 'center', gap: 8, fontWeight: 800, color: BSColors.textPrimary, whiteSpace: 'nowrap', fontSize: 16 }}>
-            <div style={{ width: 24, height: 24, background: '#1e3a8a', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Shield size={12} color="white" /></div> BStack Bank
+            <img src="/browserstack-logo.svg" alt="" width={24} height={24} /> BStack Bank
           </div>
           <div style={{ flex: 1 }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>

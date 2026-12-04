@@ -1,4 +1,4 @@
-import { Shield, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
@@ -15,7 +15,7 @@ export default function Navbar() {
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 60 }}>
         {/* Logo */}
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
-          <div style={{ width: 30, height: 30, background: '#1e3a8a', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Shield size={15} color="white" /></div>
+          <img src="/browserstack-logo.svg" alt="BrowserStack" width={30} height={30} />
           <span style={{ fontFamily: 'Urbanist,sans-serif', fontWeight: 800, fontSize: 18, color: '#111827' }}>BStack Bank</span>
         </Link>
 

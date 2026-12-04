@@ -1,4 +1,3 @@
-import { Shield } from 'lucide-react'
 
 import { Link } from 'react-router-dom'
 
@@ -9,7 +8,7 @@ export default function Footer() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 36, marginBottom: 36 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <div style={{ width: 28, height: 28, background: '#1e3a8a', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Shield size={14} color="white" /></div>
+              <img src="/browserstack-logo.svg" alt="BrowserStack" width={28} height={28} />
               <span style={{ fontWeight: 800, fontSize: 17, color: 'white', fontFamily: 'Urbanist,sans-serif' }}>BStack Bank</span>
             </div>
             <p style={{ fontSize: 13, lineHeight: 1.7 }}>Banking, cards, transfers and a premium shop — one account on the web and in the app.</p>
