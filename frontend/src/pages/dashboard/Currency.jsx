@@ -1,9 +1,9 @@
-import { CheckCircle2, Clock, Coins, Globe, Languages, MapPin, RefreshCw, Server, TriangleAlert, WifiOff } from 'lucide-react'
+import { CheckCircle2, Clock, Coins, MapPin, RefreshCw, TriangleAlert, WifiOff } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, IconBadge, InfoRow, PageHeader, Spinner } from '../../components/ui/ui'
 import { cardStyle } from '../../constants/styles'
 import { BSColors } from '../../constants/theme'
-import { COUNTRY_META, CONTINENT_LABEL, resolveRegionFields } from '../../utils/region'
+import { CONTINENT_LABEL, resolveRegionFields } from '../../utils/region'
 
 // Same provider chain as the app's Region Info screen (HTTPS only, no API key).
 async function fetchRegionInfo() {
@@ -46,12 +46,9 @@ async function fetchRegionInfo() {
 
 const flag = (cc) => (cc && cc.length === 2 ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0))) : '🌐')
 const safe = (fn, fallback = '—') => { try { return fn() ?? fallback } catch { return fallback } }
-const langName = (code) => safe(() => new Intl.DisplayNames(['en'], { type: 'language' }).of(code), code)
 const currencyName = (code) => safe(() => new Intl.DisplayNames(['en'], { type: 'currency' }).of(code), code)
 const fmtOffset = (o) => (o && /^[+-]\d{4}$/.test(o) ? `UTC${o.slice(0, 3)}:${o.slice(3)}` : o || '—')
 
-// A short, readable language summary: at most three names, then "+N more".
-const shortList = (names, max = 3) => (names.length <= max ? names.join(', ') : `${names.slice(0, max).join(', ')} +${names.length - max} more`)
 
 function Section({ icon, title, color, children, testId }) {
     return (
@@ -80,12 +77,10 @@ export default function Currency() {
 
     const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone
     const browserLocale = navigator.language || 'en-US'
-    const browserLangs = [...new Set((navigator.languages?.length ? navigator.languages : [browserLocale]).map(langName))]
 
     const localTime = info?.timezone ? safe(() => now.toLocaleTimeString('en-US', { timeZone: info.timezone, hour: '2-digit', minute: '2-digit', second: '2-digit' })) : '—'
     const localDate = info?.timezone ? safe(() => now.toLocaleDateString('en-US', { timeZone: info.timezone, weekday: 'long', month: 'long', day: 'numeric' })) : '—'
     const tzMatch = info?.timezone && info.timezone === browserTz
-    const countryLangs = info ? (COUNTRY_META[info.countryCode]?.languages || '—') : '—'
     const sampleMoney = info?.currency && info.currency !== '—' ? safe(() => new Intl.NumberFormat(browserLocale, { style: 'currency', currency: info.currency }).format(1234.56)) : '—'
 
     return (
@@ -142,23 +137,8 @@ export default function Currency() {
                             <InfoRow label="Calling code" value={info.callingCode} testId="region-calling-code" last />
                         </Section>
 
-                        <Section icon={Languages} title="Language" color={BSColors.warningDark} testId="region-section-language">
-                            <InfoRow label="Browser language" value={`${langName(browserLocale)} (${browserLocale})`} testId="region-browser-language" />
-                            <InfoRow label="Preferred languages" value={shortList(browserLangs)} testId="region-preferred-languages" />
-                            <InfoRow label="Main languages in country" value={countryLangs} testId="region-languages" last />
-                        </Section>
 
-                        <Section icon={Server} title="Connection" color={BSColors.infoDark} testId="region-section-connection">
-                            <InfoRow label="Public IP" value={info.ip} testId="region-ip-address" mono />
-                            <InfoRow label="Internet provider" value={info.org || '—'} testId="region-provider" />
-                            <InfoRow label="ASN" value={info.asn || '—'} last />
-                        </Section>
 
-                        <Section icon={Globe} title="Why this matters" color={BSColors.primary}>
-                            <p style={{ fontSize: 13, color: BSColors.textSecondary, lineHeight: 1.7, paddingTop: 6 }}>
-                                Use this page to verify geolocation and locale testing: change the device location or IP region on BrowserStack, press <strong>Refresh</strong>, and the country, time zone, currency and formats update to match.
-                            </p>
-                        </Section>
                     </div>
                 </>
             )}

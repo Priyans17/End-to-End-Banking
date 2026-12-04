@@ -21,14 +21,14 @@ If the demo account doesn't exist yet on the backend, the first demo sign-in cre
 - **Home**: balance, quick actions, 30-day KPIs, balance trend, spending by category, 6-month cash flow, latest 3 transactions + "View all".
 - **Transactions**: tap any row for details, a PDF receipt, copy, share and print. **Get Statement** produces a PDF or CSV for a chosen period.
 - **Shop**: no remote photos (product art is drawn in code), short one-line names, sorting, and a product detail page (`/dashboard/shop/:id`).
-- **Device Features**: Device & Sensors (GPS, camera, mic, notifications, clipboard, motion, vibration, share, fullscreen), Region & Locale, Network (latency, download speed, event log).
+- **Device Features**: Device & Sensors (GPS, camera, mic, notifications, clipboard, motion, vibration, share, fullscreen), Region & Locale (location, time zone, currency & formats), Network (latency, download speed, event log).
 - **Web Features**: Forms & Inputs, Files & Media (upload + sample downloads), Alerts & Dialogs, Drag & Drop (mouse, touch, keyboard), Rich Text, Tabs & Windows (popup, cross-tab messages, iframe).
 - Every interactive element has a `data-testid` for automation. Layouts are checked at 390px, 820px and 1440px widths.
 
 ## Tech Stack
 
 - Frontend: React, Vite, react-router, react-hot-toast, lucide-react
-- Backend: Express + MongoDB server in the `server/` folder of this repo
+- Backend: the BStack Bank app's server (see `backend/`)
 - Database: Neon Postgres (shared with the mobile app)
 - Payments: Stripe (Payment Element)
 - Files: Cloudinary (avatars), PDFKit (order receipts)
@@ -55,7 +55,7 @@ If the demo account doesn't exist yet on the backend, the first demo sign-in cre
 
 Web replacements for native-only features:
 
-- Biometric / passcode confirmation → password re-entry modal
+- Biometric / passcode confirmation → biometric prompt with Pass / Fail / Cancel buttons
 - Stripe PaymentSheet → Stripe Payment Element
 - Camera / gallery → file picker
 - Shake gesture → device motion where available, plus a "Flag now" button
@@ -74,7 +74,7 @@ There is no admin area on the website.
 
 ### Backend
 
-The website uses the **same server and database as the mobile app**. By default it talks to the deployed server. To use a local copy: `cd server && cp .env.example .env && npm install && npm run dev` (port 5000), then set `VITE_API_URL=http://localhost:5000` in `frontend/.env.local`.
+The website uses the **same server and database as the mobile app**, so there is nothing separate to run. By default it talks to the deployed server. To use a local copy of the app server, see `backend/README.md` and set `VITE_API_URL` in `frontend/.env.local`.
 
 ### Frontend
 
@@ -85,20 +85,20 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Runs on http://localhost:3000.
+Runs on http://localhost:5173.
 
 ---
 
 ## Environment Variables
 
 - Frontend: see `frontend/.env.example` (`VITE_API_URL` defaults to the app's deployed server; `VITE_STRIPE_PK` is the Stripe publishable key)
-- Backend: see `server/.env.example`
+- Backend: see `backend/.env.example`
 
 ---
 
 ## Deployment
 
-- Backend: `server/` (Render, see `server/render.yaml`).
+- Backend: the app's server (already deployed on Render).
 - Frontend: Vercel (root directory `frontend`; `vercel.json` handles SPA routing).
 
 ---
@@ -107,7 +107,7 @@ Runs on http://localhost:3000.
 
 ```
 frontend/   React + Vite web app
-server/     Express API
+backend/    Notes + env template for the app server the web app talks to
 ```
 
 ---

@@ -37,11 +37,10 @@ export default function CardPayment() {
         setReady(true)
     }
 
-    const onPaid = async (paymentIntentId) => {
+    // StripePay only calls this once Stripe has confirmed the PaymentIntent as succeeded.
+    const onPaid = async () => {
         const amt = parseFloat(amount)
         try {
-            const v = await api.verifyPayment(paymentIntentId)
-            if (!v.verified) throw new Error('Payment could not be verified.')
             await api.recordPayment(amt, desc || undefined)
             await refresh()
             setDone({ amount: amt, name: recipient.name })

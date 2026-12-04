@@ -1,8 +1,4 @@
-import {
-  ArrowLeftRight, Bell, ChevronDown, CircleDollarSign, Code2, CreditCard, ExternalLink, FileUp, FormInput, Globe,
-  LayoutDashboard, List, LogOut, Menu, MessageCircle, Monitor, Moon, MousePointer, Package, ShoppingBag,
-  ShoppingCart, Smartphone, Sun, Wifi, Wrench, X,
-} from 'lucide-react'
+import { ArrowLeftRight, Bell, ChevronDown, CircleDollarSign, Code2, CreditCard, ExternalLink, FileUp, FormInput, Globe, LayoutDashboard, List, LogOut, Menu, MessageCircle, Monitor, Moon, MousePointer, Package, ShoppingBag, ShoppingCart, Smartphone, Sun, Wifi, Wrench, X } from 'lucide-react'
 import { Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { BSColors } from '../../constants/theme'
