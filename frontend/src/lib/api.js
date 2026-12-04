@@ -128,22 +128,3 @@ export async function downloadReceipt(order) {
 }
 
 export const USER_STORAGE_KEY = USER_KEY;
-
-// Signs in the shared demo user. If the account does not exist yet on the backend
-// (fresh database), it is created once with the same credentials and then used by everyone.
-export async function loginDemoUser({ email, password, fullName }) {
-  try {
-    return await api.login(email, password);
-  } catch (err) {
-    const msg = (err.message || "").toLowerCase();
-    const missing = /not found|no account|does not exist|invalid|incorrect|credentials/.test(msg);
-    if (!missing) throw err;
-    try {
-      return await api.signup(fullName, email, password);
-    } catch (signupErr) {
-      // Account exists but the password differs — surface the original login error.
-      if (/exist|already|registered|taken/i.test(signupErr.message || "")) throw err;
-      throw signupErr;
-    }
-  }
-}

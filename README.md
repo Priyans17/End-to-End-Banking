@@ -6,15 +6,6 @@ The web version of the BStack Bank mobile app. It offers the same features as th
 
 ---
 
-## Demo account (shared regular user)
-
-| Email | Password |
-| --- | --- |
-| `bstack@gmail.com` | `Abcd@1234` |
-
-The login page has **Sign in as Demo User** (one click), **Fill Regular User** and **Fill Wrong Login** (negative test).
-If the demo account doesn't exist yet on the backend, the first demo sign-in creates it, and everyone shares it after that.
-
 ## What's built for demo & testing
 
 - **Light / dark theme**: a real dark palette via CSS variables (`index.css`), not a colour-invert filter.
