@@ -1,10 +1,6 @@
 import Navbar from '../../components/layout/Navbar'
-import Footer from '../../components/layout/Footer'
 import Hero from './sections/Hero'
 import Features from './sections/Features'
-import Testimonials from './sections/Testimonials'
-import FAQ from './sections/FAQ'
-import CTA from './sections/CTA'
 
 export default function LandingPage() {
   return (
@@ -13,11 +9,7 @@ export default function LandingPage() {
       <main>
         <Hero />
         <Features />
-        <Testimonials />
-        <FAQ />
-        <CTA />
       </main>
-      <Footer />
     </div>
   )
 }
