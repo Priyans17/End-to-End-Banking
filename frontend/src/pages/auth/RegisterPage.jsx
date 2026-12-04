@@ -58,24 +58,24 @@ export default function RegisterPage() {
   }
 
   const eye = (shown, toggle, testId) => (
-    <button type="button" data-testid={testId} aria-label={shown ? 'Hide password' : 'Show password'} onClick={toggle} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}>
+    <button type="button" data-testid={testId} aria-label={shown ? 'Hide password' : 'Show password'} onClick={toggle} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--bs-muted)' }}>
       {shown ? <EyeOff size={16} /> : <Eye size={16} />}
     </button>
   )
-  const label = { display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }
+  const label = { display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--bs-text-2)', marginBottom: 6 }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8faff', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bs-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{ width: '100%', maxWidth: 420 }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
             <img src="/browserstack-logo.svg" alt="BrowserStack" width={34} height={34} />
-            <span style={{ fontWeight: 800, fontSize: 20, color: '#111827' }}>BStack Bank</span>
+            <span style={{ fontWeight: 800, fontSize: 20, color: 'var(--bs-text)' }}>BStack Bank</span>
           </Link>
         </div>
-        <div style={{ background: 'white', borderRadius: 12, padding: 32, boxShadow: '0 1px 3px rgba(0,0,0,0.1)', border: '1px solid #e5e7eb' }}>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827', marginBottom: 4, textAlign: 'center' }}>Create Account</h1>
-          <p style={{ fontSize: 14, color: '#6b7280', textAlign: 'center', marginBottom: 24 }}>Start banking today</p>
+        <div style={{ background: 'var(--bs-surface)', borderRadius: 12, padding: 32, boxShadow: '0 1px 3px rgba(0,0,0,0.1)', border: '1px solid var(--bs-border)' }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--bs-text)', marginBottom: 4, textAlign: 'center' }}>Create Account</h1>
+          <p style={{ fontSize: 14, color: 'var(--bs-muted)', textAlign: 'center', marginBottom: 24 }}>Start banking today</p>
           <form onSubmit={handleSubmit} autoComplete="off" noValidate>
             <div style={{ marginBottom: 16 }}>
               <label htmlFor="fullname-input" style={label}>Full Name</label>
@@ -99,20 +99,20 @@ export default function RegisterPage() {
                 {eye(showConfirm, () => setShowConfirm(!showConfirm), 'toggle-confirm-password')}
               </div>
             </div>
-            {error && <p data-testid="signup-error" role="alert" style={{ color: '#dc2626', fontSize: 13, textAlign: 'center', marginBottom: 14 }}>{error}</p>}
-            <button type="submit" data-testid="signup-btn" aria-label="Create account" disabled={loading} style={{ width: '100%', padding: 12, background: '#1e3a8a', color: 'white', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1, fontFamily: 'Urbanist,sans-serif' }}>
+            {error && <p data-testid="signup-error" role="alert" style={{ color: 'var(--bs-error-dark)', fontSize: 13, textAlign: 'center', marginBottom: 14 }}>{error}</p>}
+            <button type="submit" data-testid="signup-btn" aria-label="Create account" disabled={loading} style={{ width: '100%', padding: 12, background: 'var(--bs-primary)', color: '#fff', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1, fontFamily: 'Urbanist,sans-serif' }}>
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
-          <p style={{ textAlign: 'center', marginTop: 16, fontSize: 14, color: '#6b7280' }}>
+          <p style={{ textAlign: 'center', marginTop: 16, fontSize: 14, color: 'var(--bs-muted)' }}>
             Already have an account?{' '}
-            <Link to="/login" data-testid="goto-login" style={{ color: '#1e3a8a', fontWeight: 700, textDecoration: 'none' }}>Sign In</Link>
+            <Link to="/login" data-testid="goto-login" style={{ color: 'var(--bs-primary)', fontWeight: 700, textDecoration: 'none' }}>Sign In</Link>
           </p>
         </div>
 
-        <div style={{ marginTop: 16, background: '#eef2ff', border: '1.5px solid #c7d2fe', borderRadius: 12, padding: 14 }}>
-          <div style={{ color: '#1e3a8a', fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Mock Data Controller</div>
-          <button type="button" data-testid="autofill-new-user" onClick={autoFillNewUser} style={{ width: '100%', padding: '9px 0', background: '#1e3a8a', color: 'white', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif' }}>Fill New User</button>
+        <div style={{ marginTop: 16, background: 'var(--bs-primary-bg)', border: '1.5px solid var(--bs-primary-border)', borderRadius: 12, padding: 14 }}>
+          <div style={{ color: 'var(--bs-primary)', fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Mock Data Controller</div>
+          <button type="button" data-testid="autofill-new-user" onClick={autoFillNewUser} style={{ width: '100%', padding: '9px 0', background: 'var(--bs-primary)', color: '#fff', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif' }}>Fill New User</button>
         </div>
       </div>
     </div>

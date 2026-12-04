@@ -2,7 +2,9 @@ import { CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import PasswordConfirmModal from '../../components/ui/PasswordConfirmModal'
+import ProductArt from '../../components/ui/ProductArt'
 import StripePay from '../../components/ui/StripePay'
+import { productById } from '../../constants/products'
 import { Button, EmptyState, Modal, PageHeader } from '../../components/ui/ui'
 import { cardStyle } from '../../constants/styles'
 import { BSColors, fmtMoney } from '../../constants/theme'
@@ -70,18 +72,18 @@ export default function CartPage() {
       <PageHeader title="Your Cart" subtitle={`${cartCount} item${cartCount === 1 ? '' : 's'}`} />
       <div style={{ ...cardStyle, marginBottom: 16 }}>
         {cart.map(({ product, qty }) => (
-          <div key={product.id} data-testid={`cart-item-${product.id}`} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 0', borderBottom: `1px solid ${BSColors.lightGray}` }}>
-            <img src={product.image} alt={product.name} style={{ width: 64, height: 64, borderRadius: 10, objectFit: 'cover' }} />
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700 }}>{product.name}</div>
+          <div key={product.id} data-testid={`cart-item-${product.id}`} style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12, padding: '12px 0', borderBottom: `1px solid ${BSColors.lightGray}` }}>
+            <Link to={`/dashboard/shop/${product.id}`} style={{ width: 64, flexShrink: 0 }}><ProductArt product={productById(product.id) || product} height={64} radius={12} iconSize={22} showBrand={false} /></Link>
+            <div style={{ flex: '1 1 140px', minWidth: 0 }}>
+              <div className="one-line" style={{ fontWeight: 700 }}>{product.name}</div>
               <div style={{ fontSize: 13, color: BSColors.darkGray }}>{fmtMoney(product.price, 0)} each</div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <button aria-label={`Decrease ${product.name}`} data-testid={`dec-${product.id}`} onClick={() => setQty(product.id, qty - 1)} style={{ width: 28, height: 28, borderRadius: 8, border: `1px solid ${BSColors.mediumGray}`, background: 'white', cursor: 'pointer' }}><Minus size={13} /></button>
+              <button aria-label={`Decrease ${product.name}`} data-testid={`dec-${product.id}`} onClick={() => setQty(product.id, qty - 1)} style={{ width: 28, height: 28, borderRadius: 8, border: `1px solid ${BSColors.mediumGray}`, background: BSColors.surface, cursor: 'pointer' }}><Minus size={13} /></button>
               <span data-testid={`qty-${product.id}`} style={{ minWidth: 20, textAlign: 'center', fontWeight: 700 }}>{qty}</span>
-              <button aria-label={`Increase ${product.name}`} data-testid={`inc-${product.id}`} onClick={() => setQty(product.id, qty + 1)} style={{ width: 28, height: 28, borderRadius: 8, border: `1px solid ${BSColors.mediumGray}`, background: 'white', cursor: 'pointer' }}><Plus size={13} /></button>
+              <button aria-label={`Increase ${product.name}`} data-testid={`inc-${product.id}`} onClick={() => setQty(product.id, qty + 1)} style={{ width: 28, height: 28, borderRadius: 8, border: `1px solid ${BSColors.mediumGray}`, background: BSColors.surface, cursor: 'pointer' }}><Plus size={13} /></button>
             </div>
-            <div style={{ width: 80, textAlign: 'right', fontWeight: 800 }}>{fmtMoney(product.price * qty, 0)}</div>
+            <div className="cart-line-total" style={{ width: 80, textAlign: 'right', fontWeight: 800 }}>{fmtMoney(product.price * qty, 0)}</div>
             <button aria-label={`Remove ${product.name}`} data-testid={`remove-${product.id}`} onClick={() => removeFromCart(product.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: BSColors.errorDark }}><Trash2 size={17} /></button>
           </div>
         ))}

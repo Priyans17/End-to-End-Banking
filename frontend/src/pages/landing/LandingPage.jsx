@@ -8,7 +8,7 @@ import CTA from './sections/CTA'
 
 export default function LandingPage() {
   return (
-    <div style={{fontFamily:'Urbanist,sans-serif'}}>
+    <div data-theme="light" style={{ fontFamily: 'Urbanist,sans-serif', background: '#ffffff', color: '#0f172a' }}>
       <Navbar />
       <main>
         <Hero />
