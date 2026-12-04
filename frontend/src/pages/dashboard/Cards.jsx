@@ -16,7 +16,7 @@ function CardDisplay({ card }) {
     const groups = card.number.split(' ')
     const lastFour = groups[groups.length - 1]
     return (
-        <div data-testid="card-display" style={{ position: 'relative', overflow: 'hidden', background: theme.bg, color: theme.text, borderRadius: 18, padding: 24, maxWidth: 420, minHeight: 210 }}>
+        <div data-testid="card-display" style={{ position: 'relative', overflow: 'hidden', background: theme.bg, color: theme.text, borderRadius: 18, padding: 24, maxWidth: 420, minHeight: 210, border: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 12px 32px rgba(2,6,23,0.25)' }}>
             <div style={{ position: 'absolute', right: -40, top: -40, width: 160, height: 160, borderRadius: '50%', background: theme.circle }} />
             {card.frozen && (
                 <div data-testid="card-frozen-overlay" style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.6)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: 2 }}>
@@ -109,7 +109,7 @@ export default function Cards() {
                     <CardDisplay card={active} />
                     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '16px 0' }}>
                         {cards.map((c) => (
-                            <button key={c.id} data-testid={`card-chip-${c.id}`} onClick={() => setSelected(c.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 20, border: `2px solid ${themeFor(c.color).bg}`, background: active.id === c.id ? themeFor(c.color).bg : 'white', color: active.id === c.id ? 'white' : themeFor(c.color).bg, fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif' }}>
+                            <button key={c.id} data-testid={`card-chip-${c.id}`} onClick={() => setSelected(c.id)} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderRadius: 20, border: `1.5px solid ${active.id === c.id ? themeFor(c.color).bg : BSColors.mediumGray}`, background: active.id === c.id ? themeFor(c.color).bg : BSColors.surface, color: active.id === c.id ? 'white' : BSColors.textSecondary, fontWeight: 600, fontSize: 13, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif' }}>
                                 <CreditCard size={14} /> {c.label}
                             </button>
                         ))}
@@ -155,7 +155,7 @@ export default function Cards() {
                         <Field label="Card Type">
                             <div style={{ display: 'flex', gap: 8 }}>
                                 {CARD_TYPES.map((t) => (
-                                    <button type="button" key={t.value} data-testid={`card-type-${t.value}`} onClick={() => setForm({ ...form, cardType: t.value })} style={{ flex: 1, padding: 9, borderRadius: 8, border: `1px solid ${form.cardType === t.value ? BSColors.primary : BSColors.mediumGray}`, background: form.cardType === t.value ? BSColors.primaryBg : 'white', color: form.cardType === t.value ? BSColors.primary : BSColors.textSecondary, fontWeight: 600, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif' }}>{t.label}</button>
+                                    <button type="button" key={t.value} data-testid={`card-type-${t.value}`} onClick={() => setForm({ ...form, cardType: t.value })} style={{ flex: 1, padding: 9, borderRadius: 8, border: `1px solid ${form.cardType === t.value ? BSColors.primary : BSColors.mediumGray}`, background: form.cardType === t.value ? BSColors.primaryBg : BSColors.surface, color: form.cardType === t.value ? BSColors.primary : BSColors.textSecondary, fontWeight: 600, cursor: 'pointer', fontFamily: 'Urbanist,sans-serif' }}>{t.label}</button>
                                 ))}
                             </div>
                         </Field>

@@ -1,34 +1,45 @@
 // Design tokens shared with the mobile app (constants/theme.ts).
+// Design tokens. Every colour resolves to a CSS variable defined in index.css for both
+// light and dark themes, so switching theme is a real palette swap (no invert filter).
+const v = (name) => `var(--bs-${name})`;
 export const BSColors = {
-  primary: "#1E3A8A",
-  primaryLight: "#3B82F6",
-  primaryBg: "#EFF6FF",
-  primaryBorder: "#BFDBFE",
-  accent: "#6366F1",
-  navy: "#0F172A",
-  white: "#FFFFFF",
-  bgPage: "#FCFBFC",
-  lightGray: "#F1F5F9",
-  mediumGray: "#E2E8F0",
-  darkGray: "#64748B",
-  textPrimary: "#0F172A",
-  textSecondary: "#475569",
-  error: "#EF4444",
-  errorDark: "#DC2626",
-  errorBg: "#FEF2F2",
-  errorBorder: "#FECACA",
-  success: "#10B981",
-  successDark: "#059669",
-  successBg: "#F0FDF4",
-  successBorder: "#BBF7D0",
-  warning: "#F59E0B",
-  warningDark: "#D97706",
-  warningBg: "#FFFBEB",
-  warningBorder: "#FEF3C7",
-  slate300: "#94A3B8",
-  purple: "#7C3AED",
-  infoDark: "#0891B2",
+  primary: v("primary"),
+  primaryLight: v("primary-light"),
+  primaryBg: v("primary-bg"),
+  primaryBorder: v("primary-border"),
+  accent: v("accent"),
+  navy: v("navy"),
+  white: "#FFFFFF", // always white: text/icons on coloured fills
+  surface: v("surface"), // cards, panels, inputs
+  surfaceAlt: v("surface-alt"), // subtle fills inside cards
+  bgPage: v("bg"),
+  lightGray: v("light-gray"),
+  mediumGray: v("border"),
+  darkGray: v("muted"),
+  textPrimary: v("text"),
+  textSecondary: v("text-2"),
+  error: v("error"),
+  errorDark: v("error-dark"),
+  errorBg: v("error-bg"),
+  errorBorder: v("error-border"),
+  success: v("success"),
+  successDark: v("success-dark"),
+  successBg: v("success-bg"),
+  successBorder: v("success-border"),
+  warning: v("warning"),
+  warningDark: v("warning-dark"),
+  warningBg: v("warning-bg"),
+  warningBorder: v("warning-border"),
+  slate300: v("slate-300"),
+  purple: v("purple"),
+  purpleBg: v("purple-bg"),
+  infoDark: v("info"),
+  infoBg: v("info-bg"),
+  shadow: v("shadow"),
 };
+
+// Translucent tint of any token (works with CSS variables, unlike appending hex alpha).
+export const tint = (color, pct = 12) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
 
 // Card shades — dark, muted gradients used for all bank cards.
 export const CARD_THEMES = {

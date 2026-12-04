@@ -61,7 +61,7 @@ export default function CardPayment() {
                     ) : recipients.map((r) => (
                         <button key={r.id} type="button" data-testid={`recipient-${r.id}`} aria-pressed={selected === r.id} disabled={ready}
                             onClick={() => { setSelected(r.id); setError(''); setReady(false) }}
-                            style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: 12, marginBottom: 8, borderRadius: 10, cursor: 'pointer', textAlign: 'left', fontFamily: 'Urbanist,sans-serif', border: `1.5px solid ${selected === r.id ? BSColors.primary : BSColors.mediumGray}`, background: selected === r.id ? BSColors.primaryBg : 'white' }}>
+                            style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: 12, marginBottom: 8, borderRadius: 10, cursor: 'pointer', textAlign: 'left', fontFamily: 'Urbanist,sans-serif', border: `1.5px solid ${selected === r.id ? BSColors.primary : BSColors.mediumGray}`, background: selected === r.id ? BSColors.primaryBg : BSColors.surface }}>
                             <Avatar name={r.name} size={38} />
                             <div style={{ flex: 1 }}><div style={{ fontWeight: 700, fontSize: 14 }}>{r.name}</div><div style={{ fontSize: 12, color: BSColors.darkGray }}>{r.account}</div></div>
                         </button>
